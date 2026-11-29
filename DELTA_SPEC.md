@@ -19,6 +19,7 @@
 
 ## CI（GitHub Actions）
 - **桌面版發佈**：只能手動觸發，只建置 Windows x64（Squirrel 安裝檔與 zip），不產 msi、不簽章；已移除 macOS、Linux、Android 的打包與 nightly。
+- **同步後端選項**：桌面版發佈表單移除「File sync production mode」，建置時沿用預設值（正式後端）；Sync 本身已停用。
 - **已移除**：Docker 映像、Cloudflare Pages 部署、Sentry sourcemap 上傳，以及 issue／PR 的自動標籤、範本、過期清理與贊助連結設定。
 - **Docker 文件**：說明文件保留（README 有連結），內容描述上游映像，不適用本分支。
 - **沿用上游**：測試、lint、E2E 與各子套件的 CI 維持不變。
