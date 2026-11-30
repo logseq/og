@@ -664,7 +664,7 @@
                  :in-editor?      true
                  :html            html-template
                  :interactive     true
-                 :delay           [1000, 100]
+                 :delay           [500, 100]
                  :fixed-position? fixed-position?
                  :position        (or tippy-position "top")
                  :distance        (or tippy-distance 10)
