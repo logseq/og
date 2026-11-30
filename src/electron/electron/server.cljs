@@ -11,6 +11,7 @@
             [camel-snake-kebab.core :as csk]
             [electron.logger :as logger]
             [electron.configs :as cfgs]
+            [electron.mcp-server :as mcp-server]
             [electron.window :as window]))
 
 (defonce ^:private *win (atom nil))
@@ -127,6 +128,14 @@
         (p/catch (fn [^js e]
                    (set-status! :running e))))))
 
+(defn- add-mcp-routes!
+  [^js server]
+  (.post server "/mcp"
+         #(mcp-server/handle-post-request invoke-logseq-api! {:host (get-host)
+                                                              :port (get-port)} %1 %2))
+  (.get server "/mcp" mcp-server/handle-get-request)
+  (.delete server "/mcp" mcp-server/handle-delete-request))
+
 (defn start!
   []
   (-> (p/let [_     (close!)
@@ -135,7 +144,9 @@
                                    :requestTimeout        (* 1000 42)
                                    :forceCloseConnections true})
               ;; middlewares
-              _     (.register s FastifyCORS #js {:origin "*"})
+              ;; browser MCP clients must be able to read the session id
+              _     (.register s FastifyCORS #js {:origin "*"
+                                                  :exposedHeaders #js ["mcp-session-id"]})
               ;; hooks & routes
               _     (doto s
                       (.addHook "preHandler" api-pre-handler!)
@@ -149,6 +160,7 @@
                                                  (string/replace-first "${PORT}" PORT))]
                                     (doto rep (.type "text/html")
                                               (.send html))))))
+              _     (add-mcp-routes! s)
               ;; listen port
               _     (.listen s (bean/->js (select-keys @*state [:host :port])))]
         (reset! *server s)

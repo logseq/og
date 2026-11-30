@@ -2019,8 +2019,10 @@
                   sibling?
                   keep-uuid?
                   revert-cut-txs
-                  skip-empty-target?]
-           :or {exclude-properties []}}]
+                  skip-empty-target?
+                  edit-last-block?]
+           :or {exclude-properties []
+                edit-last-block? true}}]
   (state/set-editor-op! :paste-blocks)
   (let [editing-block (when-let [editing-block (state/get-edit-block)]
                         (some-> (db/pull [:block/uuid (:block/uuid editing-block)])
@@ -2074,7 +2076,8 @@
                                                                          :replace-empty-target? replace-empty-target?
                                                                          :keep-uuid? keep-uuid?})]
          (state/set-block-op-type! nil)
-         (edit-last-block-after-inserted! result)))))
+         (when edit-last-block?
+           (edit-last-block-after-inserted! result))))))
   (state/set-editor-op! nil))
 
 (defn- block-tree->blocks

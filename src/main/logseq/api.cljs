@@ -46,7 +46,8 @@
             [frontend.modules.layout.core]
             [frontend.handler.code :as code-handler]
             [frontend.handler.search :as search-handler]
-            [logseq.api.block :as api-block]))
+            [logseq.api.block :as api-block]
+            [logseq.api.mcp :as api-mcp]))
 
 ;; Alert: this namespace shouldn't invoke any reactive queries
 
@@ -1007,6 +1008,13 @@
   [q]
   (-> (search-handler/search q)
       (p/then #(bean/->js %))))
+
+;; MCP, see electron.mcp-server
+(def ^:export mcp_graph_info api-mcp/api-graph-info)
+(def ^:export mcp_search_tag api-mcp/api-search-tag)
+(def ^:export mcp_journal api-mcp/api-journal)
+(def ^:export mcp_append_to_today api-mcp/api-append-to-today)
+(def ^:export mcp_create_page api-mcp/api-create-page)
 
 ;; helpers
 (defn ^:export set_focused_settings
