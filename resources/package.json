@@ -23,6 +23,7 @@
   "dependencies": {
     "@fastify/cors": "11.0.1",
     "@logseq/rsapi": "0.0.92",
+    "@modelcontextprotocol/sdk": "^1.27.1",
     "@sentry/electron": "2.5.1",
     "abort-controller": "3.0.0",
     "better-sqlite3": "13.0.3",
@@ -43,7 +44,8 @@
     "posthog-js": "1.10.2",
     "semver": "7.5.2",
     "socks-proxy-agent": "8.0.2",
-    "update-electron-app": "2.0.1"
+    "update-electron-app": "2.0.1",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@electron-forge/cli": "^7.8.3",
