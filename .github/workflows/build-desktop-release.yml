@@ -28,6 +28,11 @@ on:
         type: boolean
         required: true
         default: true
+      override:
+        description: 'Override the existing release of the same version?'
+        type: boolean
+        required: true
+        default: false
       enable-plugins:
         description: 'Build with plugin system support'
         type: boolean
@@ -42,6 +47,8 @@ env:
 jobs:
   compile-cljs:
     runs-on: ubuntu-22.04
+    outputs:
+      sha: ${{ steps.ref.outputs.sha }}
     steps:
       # - name: Check build options
       #   if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.build-target == 'nightly' || github.event.inputs.build-target == 'beta' || github.event.inputs.build-target == 'release') && github.event.inputs.git-ref != 'master' }}
@@ -96,9 +103,10 @@ jobs:
         run: |
           pkgver=$(node ./scripts/get-pkg-version.js "${{ github.event.inputs.build-target }}")
           echo "version=$pkgver" >> $GITHUB_OUTPUT
+          echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
 
       - name: Do Not Overwrite Existing Release
-        if: ${{ github.event.inputs.build-target == 'beta' || github.event.inputs.build-target == 'release' }}
+        if: ${{ (github.event.inputs.build-target == 'beta' || github.event.inputs.build-target == 'release') && github.event.inputs.override != 'true' }}
         run: |
           if curl -f "https://api.github.com/repos/${{ github.repository }}/releases/tags/${{ steps.ref.outputs.version }}" &>/dev/null; then
             echo "::error title=CheckFail::Release already exists"
@@ -274,7 +282,7 @@ jobs:
 
   release:
     if: ${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.build-target == 'beta' || github.event.inputs.build-target == 'release') }}
-    needs: [ build-windows, e2e-test ]
+    needs: [ compile-cljs, build-windows, e2e-test ]
     runs-on: ubuntu-22.04
     steps:
       - name: Download The Windows Artifact
@@ -302,6 +310,18 @@ jobs:
           sha256sum RELEASES >> SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      # The release action never moves an existing tag, so do it before updating the release
+      - name: Move Existing Tag To The Built Commit (override only)
+        if: ${{ github.event.inputs.override == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ref.outputs.version }}
+          SHA: ${{ needs.compile-cljs.outputs.sha }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$SHA" -F force=true
+          fi
+
       - name: Create Release
         uses: softprops/action-gh-release@v3
         env:
@@ -309,7 +329,9 @@ jobs:
         with:
           tag_name: ${{ steps.ref.outputs.version }}
           name: ${{ github.event.inputs.build-target == 'beta' && format('Desktop APP {0} (Beta Testing)', steps.ref.outputs.version) || format('Desktop APP {0}', steps.ref.outputs.version) }}
-          body: "TODO: Fill this changelog. Sorry for the inconvenience!"
+          target_commitish: ${{ needs.compile-cljs.outputs.sha }}
+          # An empty body keeps the existing changelog when overriding
+          body: "${{ github.event.inputs.override != 'true' && 'TODO: Fill this changelog. Sorry for the inconvenience!' || '' }}"
           draft: ${{ github.event.inputs.is-draft }}
           prerelease: ${{ github.event.inputs.build-target == 'beta' && github.event.inputs.is-pre-release || false }}
           files: |
