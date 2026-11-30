@@ -2,8 +2,14 @@
 {:deps true
  :nrepl {:port 8701}
 
+ ;; Local connections only. The default 0.0.0.0 exposes both dev servers to the
+ ;; network, and whoever reaches the shadow-cljs UI (9630) can evaluate code.
+ ;; `:http` covers the UI only, every `:dev-http` server needs its own `:host`.
+ :http {:host "127.0.0.1"}
+
  ;; "." for /static
- :dev-http {3001 ["static" "."]}
+ :dev-http {3001 {:roots ["static" "."]
+                  :host "127.0.0.1"}}
 
  :js-options {:js-package-dirs ["node_modules" "tldraw/apps"]}
 
