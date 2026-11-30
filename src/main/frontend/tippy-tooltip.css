@@ -74,6 +74,45 @@
   text-align: left;
 }
 
+/* Transparent strip over the gap between a hover tooltip and its trigger, so that
+   the pointer can cross it without leaving the tooltip. The popper's box touches
+   the trigger, and the `shift` animation moves the tooltip 10px away inside it,
+   so the strip is the popper's edge facing the trigger. It cannot belong to the
+   tooltip, which hides its overflow. */
+.tippy-popper:has(> .hover-bridge-theme)::after {
+  content: "";
+  position: absolute;
+  pointer-events: auto;
+}
+
+.tippy-popper[x-placement^=top]:has(> .hover-bridge-theme)::after {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.tippy-popper[x-placement^=bottom]:has(> .hover-bridge-theme)::after {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.tippy-popper[x-placement^=left]:has(> .hover-bridge-theme)::after {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+}
+
+.tippy-popper[x-placement^=right]:has(> .hover-bridge-theme)::after {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+}
+
 .tippy-wrapper {
   border-radius: 8px;
   margin: 0 -6px;

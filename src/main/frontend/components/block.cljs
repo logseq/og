@@ -664,7 +664,8 @@
                  :in-editor?      true
                  :html            html-template
                  :interactive     true
-                 :delay           [500, 100]
+                 :delay           [0, 100]
+                 :hover-delay     (when-not manual? 330)
                  :fixed-position? fixed-position?
                  :position        (or tippy-position "top")
                  :distance        (or tippy-distance 10)
@@ -937,7 +938,8 @@
                                           (assoc config :id (str id) :preview? true))]])
                         :interactive true
                         :in-editor?  true
-                        :delay       [1000, 100]} inner)
+                        :delay       [0, 100]
+                        :hover-delay 1000} inner)
              inner)])
         [:span.warning.mr-1 {:title "Block ref invalid"}
          (block-ref/->block-ref id)]))
